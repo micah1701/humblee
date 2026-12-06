@@ -46,7 +46,7 @@ class Users
 		$log->user_id = $_SESSION[session_key]['user_id'] ?? 0;
 		$log->ip_address = $_SERVER['REMOTE_ADDR'];
 		$log->ip_geolocation = '';
-		$log->user_agent = $_SERVER['HTTP_USER_AGENT'];
+		$log->user_agent = substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255);
 		$log->timestamp = gmdate("Y-m-d H:i:s");
 		$log->status = $status;
 		$log->save();
@@ -174,6 +174,8 @@ class Users
 		$user->email = $email;
 		$user->cellphone = $cellphone;
 		$user->password = 'random-temp-password-' . time();
+		// MySQL schema has no default for last_login; strict mode rejects the insert without it
+		$user->last_login = gmdate("Y-m-d H:i:s");
 		$user->save();
 
 		$user->password = $this->hashPassword($password, (int)$user->id);
