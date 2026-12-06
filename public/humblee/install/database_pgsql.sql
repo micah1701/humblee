@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS humblee_validation (
   token VARCHAR(128) NOT NULL,
   token_created TIMESTAMP NOT NULL DEFAULT NOW(),
   message_id VARCHAR(255) NOT NULL,
-  token_accepted TIMESTAMP NOT NULL DEFAULT NOW()
+  token_accepted TIMESTAMP NOT NULL DEFAULT '1970-01-01 00:00:00'
 );
 
 CREATE TABLE IF NOT EXISTS humblee_accesslog (
@@ -173,10 +173,11 @@ CREATE TABLE IF NOT EXISTS humblee_media (
   folder INTEGER NOT NULL,
   filepath VARCHAR(255) NOT NULL,
   name VARCHAR(255) NOT NULL,
-  type VARCHAR(20) NOT NULL,
+  type VARCHAR(255) NOT NULL,
   size INTEGER NOT NULL,
   required_role INTEGER NOT NULL,
   encrypted SMALLINT NOT NULL,
+  crypto_nonce VARCHAR(255) NOT NULL DEFAULT '',
   upload_by INTEGER NOT NULL,
   upload_date TIMESTAMP NOT NULL DEFAULT NOW()
 );

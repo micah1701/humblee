@@ -7,15 +7,15 @@ SET time_zone = "+00:00";
 
 CREATE TABLE IF NOT EXISTS `humblee_content` (
   `id` int(11) NOT NULL,
-  `type_id` int(11) NOT NULL,
-  `p13n_id` int(11) NOT NULL,
-  `page_id` int(11) NOT NULL,
+  `type_id` int(11) NOT NULL DEFAULT 0,
+  `p13n_id` int(11) NOT NULL DEFAULT 0,
+  `page_id` int(11) NOT NULL DEFAULT 0,
   `template_block_id` int(11) NOT NULL DEFAULT 0,
   `content` text NOT NULL,
-  `revision_date` datetime NOT NULL,
+  `revision_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `publish_date` datetime DEFAULT NULL,
-  `updated_by` int(11) NOT NULL,
-  `live` tinyint(1) NOT NULL
+  `updated_by` int(11) NOT NULL DEFAULT 0,
+  `live` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=utf8;
 
 
@@ -31,11 +31,11 @@ INSERT INTO `humblee_content` (`id`,`type_id`,`p13n_id`,`page_id`,`template_bloc
 
 CREATE TABLE `humblee_content_p13n` (
   `id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` varchar(255) NOT NULL,
+  `name` varchar(255) NOT NULL DEFAULT '',
+  `description` varchar(255) NOT NULL DEFAULT '',
   `criteria` text NOT NULL,
-  `priority` tinyint(4) NOT NULL,
-  `active` tinyint(1) NOT NULL
+  `priority` tinyint(4) NOT NULL DEFAULT 0,
+  `active` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -46,12 +46,12 @@ CREATE TABLE `humblee_content_p13n` (
 
 CREATE TABLE IF NOT EXISTS `humblee_content_types` (
   `id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` varchar(255) NOT NULL,
-  `output_type` enum('meta','content') NOT NULL,
-  `input_type` enum('wysiwyg','markdown','textfield','filemanager','textarea','multifield','customform') NOT NULL,
+  `name` varchar(255) NOT NULL DEFAULT '',
+  `description` varchar(255) NOT NULL DEFAULT '',
+  `output_type` enum('meta','content') NOT NULL DEFAULT 'meta',
+  `input_type` enum('wysiwyg','markdown','textfield','filemanager','textarea','multifield','customform') NOT NULL DEFAULT 'wysiwyg',
   `input_parameters` text NOT NULL,
-  `required_role_id` int(11) NOT NULL
+  `required_role_id` int(11) NOT NULL DEFAULT 0
 ) ENGINE=MyISAM AUTO_INCREMENT=6 DEFAULT CHARSET=utf8;
 
 --
@@ -71,17 +71,17 @@ INSERT INTO `humblee_content_types` (`id`, `name`, `description`, `output_type`,
 
 CREATE TABLE IF NOT EXISTS `humblee_pages` (
   `id` int(11) NOT NULL,
-  `parent_id` int(11) NOT NULL,
-  `slug` varchar(255) NOT NULL,
-  `label` varchar(255) NOT NULL,
-  `display_order` int(11) NOT NULL,
-  `template_id` int(11) NOT NULL,
-  `required_role` int(11) NOT NULL,
-  `active` tinyint(1) NOT NULL,
+  `parent_id` int(11) NOT NULL DEFAULT 0,
+  `slug` varchar(255) NOT NULL DEFAULT '',
+  `label` varchar(255) NOT NULL DEFAULT '',
+  `display_order` int(11) NOT NULL DEFAULT 0,
+  `template_id` int(11) NOT NULL DEFAULT 0,
+  `required_role` int(11) NOT NULL DEFAULT 0,
+  `active` tinyint(1) NOT NULL DEFAULT 0,
   `start_date` datetime DEFAULT NULL,
   `end_date` datetime DEFAULT NULL,
-  `searchable` tinyint(1) NOT NULL,
-  `display_in_sitemap` tinyint(1) NOT NULL
+  `searchable` tinyint(1) NOT NULL DEFAULT 0,
+  `display_in_sitemap` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 
 --
@@ -99,9 +99,9 @@ INSERT INTO `humblee_pages` (`id`, `parent_id`, `slug`, `label`, `display_order`
 
 CREATE TABLE IF NOT EXISTS `humblee_roles` (
   `id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` varchar(255) NOT NULL,
-  `role_type` enum('access','task') NOT NULL
+  `name` varchar(255) NOT NULL DEFAULT '',
+  `description` varchar(255) NOT NULL DEFAULT '',
+  `role_type` enum('access','task') NOT NULL DEFAULT 'access'
 ) ENGINE=MyISAM AUTO_INCREMENT=8 DEFAULT CHARSET=utf8;
 
 --
@@ -127,13 +127,13 @@ INSERT INTO `humblee_roles` (`id`, `name`, `description`, `role_type`) VALUES
 
 CREATE TABLE IF NOT EXISTS `humblee_templates` (
   `id` int(11) NOT NULL,
-  `name` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
-  `description` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
-  `page_type` enum('default','controller','view','link') COLLATE utf8_unicode_ci NOT NULL,
-  `page_meta` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
-  `dynamic_uri` tinyint(1) NOT NULL,
-  `blocks` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
-  `available` tinyint(1) NOT NULL
+  `name` varchar(255) COLLATE utf8_unicode_ci NOT NULL DEFAULT '',
+  `description` varchar(255) COLLATE utf8_unicode_ci NOT NULL DEFAULT '',
+  `page_type` enum('default','controller','view','link') COLLATE utf8_unicode_ci NOT NULL DEFAULT 'default',
+  `page_meta` varchar(255) COLLATE utf8_unicode_ci NOT NULL DEFAULT '',
+  `dynamic_uri` tinyint(1) NOT NULL DEFAULT 0,
+  `blocks` varchar(255) COLLATE utf8_unicode_ci NOT NULL DEFAULT '',
+  `available` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 --
@@ -152,8 +152,8 @@ INSERT INTO `humblee_templates` (`id`, `name`, `description`, `page_type`, `page
 
 CREATE TABLE IF NOT EXISTS `humblee_template_blocks` (
   `id`              int(11)      NOT NULL AUTO_INCREMENT,
-  `template_id`     int(11)      NOT NULL,
-  `content_type_id` int(11)      NOT NULL,
+  `template_id`     int(11)      NOT NULL DEFAULT 0,
+  `content_type_id` int(11)      NOT NULL DEFAULT 0,
   `label`           varchar(255) NOT NULL DEFAULT '',
   `slot_key`        varchar(100) NOT NULL DEFAULT '',
   `sort_order`      int(11)      NOT NULL DEFAULT 0,
@@ -181,17 +181,17 @@ INSERT INTO `humblee_template_blocks` (`id`, `template_id`, `content_type_id`, `
 
 CREATE TABLE IF NOT EXISTS `humblee_users` (
   `id` int(11) unsigned NOT NULL,
-  `email` varchar(127) NOT NULL,
+  `email` varchar(127) NOT NULL DEFAULT '',
   `email_validated` tinyint(1) NOT NULL DEFAULT '0',
-  `cellphone` varchar(20) NOT NULL,
+  `cellphone` varchar(20) NOT NULL DEFAULT '',
   `cellphone_validated` tinyint(1) NOT NULL DEFAULT '0',
   `use_twofactor_auth` tinyint(1) NOT NULL DEFAULT '0',
-  `password` varchar(128) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `username` varchar(127) NOT NULL,
+  `password` varchar(128) NOT NULL DEFAULT '',
+  `name` varchar(100) NOT NULL DEFAULT '',
+  `username` varchar(127) NOT NULL DEFAULT '',
   `active` tinyint(1) NOT NULL DEFAULT '0',
   `logins` int(10) unsigned NOT NULL DEFAULT '0',
-  `last_login` datetime NOT NULL,
+  `last_login` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `theme_preference` varchar(20) NOT NULL DEFAULT 'light'
 ) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=utf8;
 
@@ -203,8 +203,8 @@ CREATE TABLE IF NOT EXISTS `humblee_users` (
 
 CREATE TABLE IF NOT EXISTS `humblee_user_roles` (
   `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `role_id` int(11) NOT NULL
+  `user_id` int(11) NOT NULL DEFAULT 0,
+  `role_id` int(11) NOT NULL DEFAULT 0
 ) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 --
@@ -213,14 +213,14 @@ CREATE TABLE IF NOT EXISTS `humblee_user_roles` (
 
 CREATE TABLE IF NOT EXISTS `humblee_validation` (
   `id` INT(11) NOT NULL AUTO_INCREMENT ,
-  `user_id` int(11) NOT NULL,
-  `type` ENUM('email','phone','sms') NOT NULL ,
-  `old_value` VARCHAR(255) NOT NULL ,
-  `new_value` VARCHAR(255) NOT NULL ,
-  `token` VARCHAR(128) NOT NULL ,
-  `token_created` DATETIME NOT NULL ,
-  `message_id` VARCHAR(255) NOT NULL ,
-  `token_accepted` DATETIME NOT NULL ,
+  `user_id` int(11) NOT NULL DEFAULT 0,
+  `type` ENUM('email','phone','sms') NOT NULL DEFAULT 'email' ,
+  `old_value` VARCHAR(255) NOT NULL DEFAULT '' ,
+  `new_value` VARCHAR(255) NOT NULL DEFAULT '' ,
+  `token` VARCHAR(128) NOT NULL DEFAULT '' ,
+  `token_created` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ,
+  `message_id` VARCHAR(255) NOT NULL DEFAULT '' ,
+  `token_accepted` DATETIME NOT NULL DEFAULT '1970-01-01 00:00:00' ,
   PRIMARY KEY (`id`) ) ENGINE = MyISAM;
 
 --
@@ -229,13 +229,13 @@ CREATE TABLE IF NOT EXISTS `humblee_validation` (
 
 CREATE TABLE IF NOT EXISTS `humblee_accesslog` (
   `id` INT NOT NULL AUTO_INCREMENT,
-  `session_id` VARCHAR(40) NOT NULL,
-  `user_id` INT NOT NULL,
-  `ip_address` VARCHAR(45) NOT NULL,
-  `ip_geolocation` VARCHAR(255) NOT NULL,
-  `user_agent` VARCHAR(255) NOT NULL,
-  `timestamp` DATETIME NOT NULL,
-  `status` VARCHAR(32) NOT NULL,
+  `session_id` VARCHAR(40) NOT NULL DEFAULT '',
+  `user_id` INT NOT NULL DEFAULT 0,
+  `ip_address` VARCHAR(45) NOT NULL DEFAULT '',
+  `ip_geolocation` VARCHAR(255) NOT NULL DEFAULT '',
+  `user_agent` VARCHAR(255) NOT NULL DEFAULT '',
+  `timestamp` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `status` VARCHAR(32) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`) ) ENGINE = MyISAM;
 
 --
@@ -244,15 +244,16 @@ CREATE TABLE IF NOT EXISTS `humblee_accesslog` (
 
 CREATE TABLE `humblee_media` (
   `id` int(11) NOT NULL,
-  `folder` int(11) NOT NULL,
-  `filepath` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `type` varchar(20) NOT NULL,
-  `size` int(11) NOT NULL,
-  `required_role` int(11) NOT NULL,
-  `encrypted` tinyint(1) NOT NULL,
-  `upload_by` int(11) NOT NULL,
-  `upload_date` datetime NOT NULL
+  `folder` int(11) NOT NULL DEFAULT 0,
+  `filepath` varchar(255) NOT NULL DEFAULT '',
+  `name` varchar(255) NOT NULL DEFAULT '',
+  `type` varchar(255) NOT NULL DEFAULT '',
+  `size` int(11) NOT NULL DEFAULT 0,
+  `required_role` int(11) NOT NULL DEFAULT 0,
+  `encrypted` tinyint(1) NOT NULL DEFAULT 0,
+  `crypto_nonce` varchar(255) NOT NULL DEFAULT '',
+  `upload_by` int(11) NOT NULL DEFAULT 0,
+  `upload_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
@@ -261,8 +262,8 @@ CREATE TABLE `humblee_media` (
 
 CREATE TABLE `humblee_media_folders` (
   `id` int(11) NOT NULL,
-  `parent_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL
+  `parent_id` int(11) NOT NULL DEFAULT 0,
+  `name` varchar(255) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --

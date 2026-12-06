@@ -148,6 +148,8 @@ class Request extends Xhr
 			$validation = \ORM::for_table(_table_validation)->create();
 			$validation->user_id = $_SESSION[session_key]['user_id'];
 			$validation->type = "sms";
+			$validation->old_value = '';
+			$validation->token_accepted = '1970-01-01 00:00:00';
 		} else {
 			if (strtotime($previousValidation->token_created) >= strtotime("-1 minutes")) {
 				exit("Error: can not send more than 1 SMS per minute");

@@ -72,12 +72,17 @@ error_reporting(E_ALL);
                 pg_query($connection, $sql) or die("Error creating schema: " . pg_last_error($connection));
             } else {
                 $sql = file_get_contents('database_mysql.sql');
-                if (mysqli_multi_query($connection, $sql)) {
-                    while (mysqli_next_result($connection)) {
-                        if (!mysqli_more_results($connection)) {
-                            break;
-                        }
+                // multi_query stops at the first failing statement; surface it instead of continuing silently
+                if (!mysqli_multi_query($connection, $sql)) {
+                    die("Error creating schema: " . htmlspecialchars(mysqli_error($connection), ENT_QUOTES, 'UTF-8'));
+                }
+                do {
+                    if ($result = mysqli_store_result($connection)) {
+                        mysqli_free_result($result);
                     }
+                } while (mysqli_more_results($connection) && mysqli_next_result($connection));
+                if (mysqli_errno($connection)) {
+                    die("Error creating schema: " . htmlspecialchars(mysqli_error($connection), ENT_QUOTES, 'UTF-8'));
                 }
             }
             $database_created = "Created";
