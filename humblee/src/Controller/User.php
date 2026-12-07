@@ -179,7 +179,7 @@ class User
 			Core::forward('user/login');
 		}
 
-		$this->user = $this->users->profile();
+		$this->user = $this->requireSessionUser();
 
 		if (isset($_POST['email']) && isset($_POST['password']) && isset($_POST['password_check'])) {
 			if ($_POST['password'] !== "" && $_POST['password'] !== $_POST['password_check']) {
@@ -267,11 +267,31 @@ class User
 
 	public function access(): void
 	{
-		$this->user = $this->users->profile();
+		if (!Core::auth('login')) {
+			Core::forward('user/login');
+		}
+
+		$this->user = $this->requireSessionUser();
 		$this->userAccessLog = $this->users->access_log();
 		$this->template_view = Core::view(_app_server_path . 'humblee/views/user/access.php', get_object_vars($this));
 		$themeTemplate = Core::auth('admin') ? 'humblee/views/admin/templates/template.php' : 'application/views/templates/template.php';
 		echo Core::view(_app_server_path . $themeTemplate, get_object_vars($this));
+	}
+
+	/**
+	 * Load the logged-in user's row. A session can outlive its user record
+	 * (e.g. user deleted, or the install script truncated the users table),
+	 * so end that session and send the visitor to log in again.
+	 */
+	private function requireSessionUser(): object
+	{
+		$user = $this->users->profile();
+		if (!$user) {
+			Core::clearRememberToken();
+			$this->users->logOut();
+			Core::forward('user/login');
+		}
+		return $user;
 	}
 
 	public function forgotPassword(): void
